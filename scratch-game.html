@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Beta Theory — Scratch & Win</title>
+  <style>
+    :root{--bg1:#e8f7ef;--bg2:#d9f2e6;--ink:#0f172a;--brand:#16a34a;}
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--ink);
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+      background:
+        radial-gradient(40% 30% at 10% 20%, rgba(34,197,94,.18), transparent 60%),
+        radial-gradient(35% 35% at 80% 10%, rgba(16,185,129,.16), transparent 65%),
+        radial-gradient(50% 50% at 50% 80%, rgba(34,197,94,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+    }
+    .card{background:#ffffffcc; backdrop-filter: blur(6px); border:1px solid #e2e8f0; border-radius:24px; box-shadow:0 12px 28px rgba(0,0,0,.12); padding:22px; width:min(680px, 100%);}    
+    header{display:flex; align-items:center; gap:12px; margin-bottom:8px}
+    .logo{width:40px; height:40px; border-radius:12px; background: conic-gradient(from 0deg, #22c55e, #86efac, #34d399, #16a34a, #22c55e); box-shadow:0 8px 20px rgba(22,163,74,.25)}
+    h1{font-size:clamp(22px,3.2vw,30px); margin:0}
+    .subtitle{margin:.25rem 0 0; opacity:.8}
+
+    .ticket-wrap{display:flex; justify-content:center; padding:14px 0}
+    .ticket{ position:relative; width:min(520px, 100%); aspect-ratio: 16/9; border-radius:20px; overflow:hidden; border:1px solid #d1fae5; background: linear-gradient(135deg, #d1fae5 0%, #bbf7d0 45%, #ecfccb 100%);} 
+
+    .prize-layer{ position:absolute; inset:0; display:grid; place-items:center; text-align:center; padding:16px;}
+    .prize-title{ font-weight:800; letter-spacing:.2px; font-size:clamp(18px,2.6vw,22px); margin:6px 0 4px; }
+    .prize-msg{ font-size:clamp(14px,2.2vw,16px); margin:0; }
+
+    .confetti{ position:absolute; inset:0; pointer-events:none; opacity:.15; background-image:
+      radial-gradient(circle at 20% 30%, #f43f5e 0 3px, transparent 3px),
+      radial-gradient(circle at 70% 60%, #22c55e 0 3px, transparent 3px),
+      radial-gradient(circle at 80% 20%, #06b6d4 0 3px, transparent 3px),
+      radial-gradient(circle at 35% 80%, #f59e0b 0 3px, transparent 3px);
+      background-size:120px 120px, 140px 140px, 160px 160px, 180px 180px;}
+
+    canvas.scratch{ position:absolute; inset:0;}
+
+    .controls{ display:flex; gap:10px; justify-content:center; margin-top:10px; flex-wrap:wrap}
+    button{ appearance:none; border:none; cursor:pointer; border-radius:999px; padding:10px 16px; font-weight:700; }
+    .primary{ background:linear-gradient(90deg, #16a34a, #10b981); color:#fff; box-shadow: 0 8px 20px rgba(16,185,129,.3)}
+    .ghost{ background:#ecfccb; color:#14532d; border:1px solid #bbf7d0 }
+    .note{ text-align:center; font-size:13px; opacity:.8; }
+
+    /* Email modal */
+    .modal{ position:fixed; inset:0; display:grid; place-items:center; background:rgba(0,0,0,.35); }
+    .modal-card{ width:min(460px, 92%); background:#fff; border-radius:18px; padding:18px; box-shadow:0 24px 60px rgba(0,0,0,.22); border:1px solid #e2e8f0}
+    .modal h2{ margin:2px 0 8px; font-size:20px }
+    .modal p{ margin:0 0 10px; opacity:.8 }
+    .row{ display:flex; gap:10px; }
+    input[type=email]{ flex:1; font:inherit; padding:10px 12px; border-radius:12px; border:1px solid #cbd5e1; outline:none }
+    input[type=email]:focus{ border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+
+    footer{margin-top:12px; text-align:center; font-size:12px; opacity:.7}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <div class="logo"></div>
+      <div>
+        <h1>The Beta Theory — Scratch & Win</h1>
+        <p class="subtitle">Enter your email to try your luck for a full ESG consultation.</p>
+      </div>
+    </header>
+
+    <div class="ticket-wrap">
+      <div class="ticket" id="ticket">
+        <div class="prize-layer">
+          <div class="confetti" aria-hidden="true"></div>
+          <div>
+            <svg width="100%" height="96" viewBox="0 0 600 96" aria-hidden="true">
+              <defs>
+                <linearGradient id="grad" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#16a34a"/>
+                  <stop offset="100%" stop-color="#10b981"/>
+                </linearGradient>
+              </defs>
+              <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="url(#grad)" font-weight="800" font-family="inherit" font-size="40">GOOD LUCK ✨</text>
+            </svg>
+            <div id="prizeTitle" class="prize-title"></div>
+            <p id="prizeMsg" class="prize-msg"></p>
+          </div>
+        </div>
+        <canvas id="cover" class="scratch"></canvas>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="resetBtn" class="ghost" type="button">Play Again</button>
+      <button id="shareBtn" class="primary" type="button">Share</button>
+    </div>
+    <p class="note">One try per browser. Winners will be contacted via email.</p>
+    <!-- footer removed -->
+  </div>
+
+  <!-- Email modal -->
+  <div class="modal" id="emailModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>Before you play</h2>
+      <p>Please enter your email to try your luck. If you win, we will contact you.</p>
+      <div class="row">
+        <input id="emailInput" type="email" placeholder="your@email.com" required />
+        <button id="startBtn" class="primary" type="button">Start</button>
+      </div>
+      <p id="emailErr" style="color:#b91c1c; margin-top:8px; display:none">Please enter a valid email.</p>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "";
+    const LS_EMAIL_KEY = 'bt_scratch_email';
+    const LS_PLAYED_KEY = 'bt_scratch_played';
+
+    const modal = document.getElementById('emailModal');
+    const emailInput = document.getElementById('emailInput');
+    const startBtn = document.getElementById('startBtn');
+    const emailErr = document.getElementById('emailErr');
+
+    const prizeTitle = document.getElementById('prizeTitle');
+    const prizeMsg = document.getElementById('prizeMsg');
+
+    const canvas = document.getElementById('cover');
+    const ctx = canvas.getContext('2d');
+    const ticket = document.getElementById('ticket');
+    const resetBtn = document.getElementById('resetBtn');
+    const shareBtn = document.getElementById('shareBtn');
+
+    let email = localStorage.getItem(LS_EMAIL_KEY) || '';
+    let played = localStorage.getItem(LS_PLAYED_KEY) === '1';
+
+    function openModal(){ modal.style.display='grid'; }
+    function closeModal(){ modal.style.display='none'; }
+
+    function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+    startBtn.addEventListener('click', () => {
+      const v = emailInput.value.trim();
+      if(!validEmail(v)) { emailErr.style.display='block'; return; }
+      emailErr.style.display='none';
+      email = v; localStorage.setItem(LS_EMAIL_KEY, email);
+      closeModal();
+      initGame();
+    });
+
+    if(email){ emailInput.value = email; }
+    if(!email){ openModal(); }
+    else if(played){
+      initCanvas();
+      revealMessage(false, 'You have already played.');
+    } else {
+      initGame();
+    }
+
+    function initGame(){
+      initCanvas();
+      setResult();
+    }
+
+    function initCanvas(){
+      canvas.width = ticket.clientWidth;
+      canvas.height = ticket.clientHeight;
+
+      const p = document.createElement('canvas');
+      p.width = 40; p.height = 40;
+      const pctx = p.getContext('2d');
+      pctx.fillStyle = '#cbd5e1';
+      pctx.fillRect(0,0,40,40);
+      pctx.strokeStyle = '#94a3b8';
+      pctx.lineWidth = 2;
+      pctx.beginPath();
+      pctx.moveTo(0,0); pctx.lineTo(40,40);
+      pctx.moveTo(40,0); pctx.lineTo(0,40);
+      pctx.stroke();
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = ctx.createPattern(p,'repeat');
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.globalCompositeOperation = 'destination-out';
+
+      let isDown=false;
+      const rad = 22;
+      const draw = (x,y)=>{ ctx.beginPath(); ctx.arc(x,y,rad,0,Math.PI*2); ctx.fill(); checkReveal(); };
+
+      const getXY = (e)=>{
+        const r = canvas.getBoundingClientRect();
+        const cx = (e.touches?e.touches[0].clientX:e.clientX) - r.left;
+        const cy = (e.touches?e.touches[0].clientY:e.clientY) - r.top;
+        return {x:cx, y:cy};
+      };
+
+      canvas.onmousedown = e=>{isDown=true; const {x,y}=getXY(e); draw(x,y)};
+      canvas.onmousemove = e=>{ if(!isDown) return; const {x,y}=getXY(e); draw(x,y)};
+      window.onmouseup = ()=> isDown=false;
+
+      canvas.ontouchstart = e=>{isDown=true; const {x,y}=getXY(e); draw(x,y)};
+      canvas.ontouchmove = e=>{ if(!isDown) return; const {x,y}=getXY(e); draw(x,y)};
+      window.ontouchend = ()=> isDown=false;
+
+      resetBtn.onclick = ()=>{
+        if(localStorage.getItem(LS_PLAYED_KEY)==='1') return;
+        prizeTitle.textContent=''; prizeMsg.textContent='';
+        setResult();
+        initCanvas();
+      };
+
+      shareBtn.onclick = async ()=>{
+        const text = 'Try your luck —great chance to win a Full ESG Consultation!';
+        const url = location.href;
+        if(navigator.share){ await navigator.share({title:document.title, text, url}).catch(()=>{}); }
+        else { navigator.clipboard.writeText(url); alert('Link copied!'); }
+      };
+    }
+
+    let currentWin = false;
+    function setResult(){
+      currentWin = Math.random() < 0.10;
+      prizeTitle.textContent = currentWin
+        ? 'You\'ve won a Full ESG Communication & Strategy Consultation!'
+        : 'Thank you! Wishing you a wonderful day!';
+      prizeMsg.textContent = currentWin ? 'Congratulations — we will contact you via email.' : '';
+    }
+
+    function checkReveal(){
+      const img = ctx.getImageData(0,0,canvas.width,canvas.height);
+      let cleared = 0;
+      for(let i=3;i<img.data.length;i+=4){ if(img.data[i]===0) cleared++; }
+      const ratio = cleared / (canvas.width*canvas.height);
+      if(ratio > 0.5){
+        if(localStorage.getItem(LS_PLAYED_KEY)!=='1'){
+          localStorage.setItem(LS_PLAYED_KEY,'1');
+          sendResult(email, currentWin ? 'Won' : 'Not Won');
+        }
+        canvas.onmousedown = canvas.onmousemove = null;
+        canvas.ontouchstart = canvas.ontouchmove = null;
+      }
+    }
+
+    async function sendResult(email, result){
+      if(!API_URL) return;
+      try{
+        await fetch(API_URL, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ email, result, userAgent: navigator.userAgent })
+        });
+      }catch(e){ console.warn('Record failed', e); }
+    }
+  </script>
+</body>
+</html>
